@@ -1,0 +1,123 @@
+// PROJECT Z-LATTICE: ECONOMIC MODEL (AUDIT VERSION)
+// STATUS: EXPERIMENTAL
+# PROJECT Z-LATTICE (Post-Quantum Hybrid Core)
+
+## ⚠️ BUG BOUNTY CHALLENGE
+
+We are a research group developing a **Post-Quantum Blockchain Core** using **CRYSTALS-Dilithium** signatures and **zk-STARKs**.
+
+### THE ARCHITECTURE
+* **Consensus:** Year 1 PoUW (Useful Work) -> Year 2 Hybrid AI-PoS.
+* **Cryptography:** Lattice-based (Dilithium) + STARKs.
+* **Economy:** Hard Cap rigid logic with 4-year Halving cycles. 
+* **Tail Emission:** 156,250 QTK/year (Perfect Halving continuation).
+
+### THE CHALLENGE
+We have uploaded the core economic and consensus logic files (`economy.rs` and `mining_schedule.rs`).
+
+**Your Goal:**
+1. Find a way to break the `HARD_CAP`.
+2. Find a logical flaw in the Emission Schedule transition.
+
+Review the code. Prove us wrong.        
+// Z-PROTOCOL: Constitution & Engine
+// VERSION: GENESIS FINAL
+
+pub const DUST: u64 = 1_000_000_000;
+// PROJECT Z-LATTICE: EMISSION SCHEDULE
+// LOGIC: HYBRID CONSENSUS TRANSITION
+
+// Z-Protocol: Mining Schedule
+// STRATEGY: PoUW (YEAR 1) -> HYBRID CONSENSUS (YEAR 2+)
+
+pub const DUST: u64 = 1_000_000_000;
+
+pub struct MiningSchedule;
+
+impl MiningSchedule {
+    // QUANTUM ERA RESERVE: Reserve after year 16
+    pub const QUANTUM_ERA_RESERVE: u64 = 18_750_000 * DUST;
+
+    pub fn get_emission_for_year(year: u32) -> u64 {
+        match year {
+            // === ERA 1: GENESIS PoUW ===
+            1 => 7_500_000 * DUST, 
+            
+            // === ERA 2: HYBRID ERA ===
+            2 => 833_334 * DUST,
+            3 => 833_333 * DUST,
+            4 => 833_333 * DUST, 
+            
+            // === HALVING CYCLES ===
+            5..=8 => 1_250_000 * DUST,   // Cycle 2
+            9..=12 => 625_000 * DUST,    // Cycle 3
+            13..=16 => 312_500 * DUST,   // Cycle 4
+
+            // === QUANTUM RESERVE ERA (Year 17+) ===
+            // PERFECT HALVING: 312,500 / 2 = 156,250
+            _ => 156_250 * DUST, 
+        }
+    }
+}
+/// I. MONETARY POLICY
+pub struct MonetaryPolicy;
+impl MonetaryPolicy {
+    pub const COIN_NAME: &'static str = "QUANTUM_TOKEN";
+    pub const TICKER: &'static str = "QTK";
+    pub const HARD_CAP: u64 = 42_000_000 * DUST;
+    pub const GENESIS_POOL_TOTAL: u64 = 4_500_000 * DUST;
+}
+
+/// II. MINING SCHEDULE (LINKED)
+pub struct MiningSchedule;
+// Logic is located in mining_schedule.rs, struct link here if needed
+
+/// III. FUNDS ALLOCATION
+pub struct GenesisAllocation {
+    pub QUANTUM_TOKEN_core_dao: u64,
+    pub ecosystem_dao_fund: u64,
+    pub ROOT_ADMIN_dev_account: u64,
+    pub core_general_reserve: u64,
+}
+
+impl GenesisAllocation {
+    pub fn get_distribution() -> Self {
+        GenesisAllocation {
+            QUANTUM_TOKEN_core_dao: 500_000 * DUST,
+            ecosystem_dao_fund: 500_000 * DUST,
+            ROOT_ADMIN_dev_account: 1_500_000 * DUST,
+            core_general_reserve: 2_000_000 * DUST,
+        }
+    }
+}
+
+/// IV. FEE POLICY
+pub struct FeePolicy;
+impl FeePolicy {
+    pub const P2P_FEE_USD: f64 = 0.01;        
+    pub const DEX_FEE_PERCENT: f64 = 0.0015;  
+}
+
+/// V. SYSTEM ENGINE
+pub struct EconomySystem {
+    pub current_supply: u64,
+    pub hard_cap: u64,
+}
+
+impl EconomySystem {
+    pub fn init() -> Self {
+        EconomySystem {
+            current_supply: MonetaryPolicy::GENESIS_POOL_TOTAL, 
+            hard_cap: MonetaryPolicy::HARD_CAP,
+        }
+    }
+
+    pub fn mine(&mut self, _block_height: u64) -> u64 {
+        let reward: u64 = 50 * DUST; // Simulation reward
+        if self.current_supply + reward <= self.hard_cap {
+            self.current_supply += reward;
+            return reward;
+        }
+        0
+    }
+}
